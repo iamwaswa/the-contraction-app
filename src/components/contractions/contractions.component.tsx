@@ -46,6 +46,19 @@ export function Contractions({
         <TableBody>
           {contractions.map((contraction, index) => (
             <Fragment key={contraction.id}>
+              {index > 0 && (
+                <TableRow>
+                  <TableCell align="center" colSpan={4} sx={{ py: 2 }}>
+                    {formatTime(
+                      Math.round(
+                        (new Date(contraction.start).getTime() -
+                          new Date(contractions[index - 1].start).getTime()) /
+                          1000,
+                      ),
+                    )}
+                  </TableCell>
+                </TableRow>
+              )}
               <TableRow>
                 <TableCell>
                   {new Date(contraction.start).toLocaleTimeString(undefined, {
@@ -72,19 +85,6 @@ export function Contractions({
                   >
                     <DeleteOutline fontSize="small" />
                   </IconButton>
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell align="center" colSpan={4} sx={{ py: 2 }}>
-                  {index > 0
-                    ? formatTime(
-                        Math.round(
-                          (new Date(contraction.start).getTime() -
-                            new Date(contractions[index - 1].start).getTime()) /
-                            1000,
-                        ),
-                      )
-                    : "—"}
                 </TableCell>
               </TableRow>
             </Fragment>
