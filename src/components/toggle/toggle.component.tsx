@@ -1,5 +1,6 @@
 "use client";
 
+import { useWakeLock } from "@/hooks";
 import { Box, Paper, Fade, Typography, Button } from "@mui/material";
 
 type ToggleProps = {
@@ -15,6 +16,8 @@ export function Toggle({
   formatTime,
   onToggle,
 }: ToggleProps) {
+  const [, { releaseWakeLock, requestWakeLock }] = useWakeLock();
+
   return (
     <Paper
       elevation={1}
@@ -82,7 +85,15 @@ export function Toggle({
           py: 2,
         }}
         variant="contained"
-        onClick={onToggle}
+        onClick={() => {
+          if (isActive) {
+            releaseWakeLock();
+          } else {
+            requestWakeLock();
+          }
+
+          onToggle();
+        }}
       >
         {isActive ? "STOP" : "START"}
       </Button>
