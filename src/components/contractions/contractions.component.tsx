@@ -44,51 +44,56 @@ export function Contractions({
           </TableRow>
         </TableHead>
         <TableBody>
-          {contractions.map((contraction, index) => (
-            <Fragment key={contraction.id}>
-              {index > 0 && (
+          {contractions.map((_, index, array) => {
+            const contraction = array[array.length - 1 - index];
+            const previousContraction = array[array.length - 2 - index];
+
+            return (
+              <Fragment key={contraction.id}>
                 <TableRow>
-                  <TableCell align="center" colSpan={4} sx={{ py: 2 }}>
-                    {formatTime(
-                      Math.round(
-                        (new Date(contraction.start).getTime() -
-                          new Date(contractions[index - 1].start).getTime()) /
-                          1000,
-                      ),
-                    )}
+                  <TableCell>
+                    {new Date(contraction.start).toLocaleTimeString(undefined, {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      hour12: false,
+                    })}
+                  </TableCell>
+                  <TableCell>{formatTime(contraction.duration)}</TableCell>
+                  <TableCell>
+                    <Rating
+                      defaultValue={contraction.intensity}
+                      disabled={true}
+                      size="small"
+                    />
+                  </TableCell>
+                  <TableCell align="right">
+                    <IconButton
+                      size="small"
+                      onClick={() => {
+                        triggerHaptic(30);
+                        onDeleteContraction(contraction);
+                      }}
+                    >
+                      <DeleteOutline fontSize="small" />
+                    </IconButton>
                   </TableCell>
                 </TableRow>
-              )}
-              <TableRow>
-                <TableCell>
-                  {new Date(contraction.start).toLocaleTimeString(undefined, {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    hour12: false,
-                  })}
-                </TableCell>
-                <TableCell>{formatTime(contraction.duration)}</TableCell>
-                <TableCell>
-                  <Rating
-                    defaultValue={contraction.intensity}
-                    disabled={true}
-                    size="small"
-                  />
-                </TableCell>
-                <TableCell align="right">
-                  <IconButton
-                    size="small"
-                    onClick={() => {
-                      triggerHaptic(30);
-                      onDeleteContraction(contraction);
-                    }}
-                  >
-                    <DeleteOutline fontSize="small" />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            </Fragment>
-          ))}
+                {index < array.length - 1 && (
+                  <TableRow>
+                    <TableCell align="center" colSpan={4} sx={{ py: 2 }}>
+                      {formatTime(
+                        Math.round(
+                          (new Date(contraction.start).getTime() -
+                            new Date(previousContraction.start).getTime()) /
+                            1000,
+                        ),
+                      )}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </Fragment>
+            );
+          })}
         </TableBody>
       </Table>
     </TableContainer>
